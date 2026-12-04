@@ -26,6 +26,10 @@ export default function Cool() {
         <div className="card"><h2>剩余秒</h2><div className="metric">{c.remain_sec ?? "-"}</div></div>
         <div className="card"><h2>急冷标记</h2><div className="metric">{c.forced ?? "-"}</div></div>
         <div className="card"><h2>风扇</h2><div className="metric">{c.fan ?? "-"}</div></div>
+        <div className="card"><h2>旁证</h2><div className="metric">常冷11甲</div></div>
+      </div>
+      <div className="muted" style={{ marginTop: 8 }}>
+        普通冷却滴答只跑冷却时钟，不改急冷标记，不冒充急冷入口。
       </div>
       <div className="row">
         <input type="number" value={sec} onChange={(e) => setSec(e.target.value)} />

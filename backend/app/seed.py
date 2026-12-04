@@ -27,24 +27,29 @@ def seed_if_empty() -> None:
         )
         conn.execute("INSERT INTO tier_state(board_id, tier, at) VALUES (1, '降频', ?)", (ts,))
         conn.execute("INSERT INTO tier_state(board_id, tier, at) VALUES (2, '全速', ?)", (ts,))
-        conn.execute("INSERT INTO budget(board_id, points_left, points_cap) VALUES (1, 40, 100)")
+        # 主芯余量刚好够一笔许写（写扣点=5），同拍急冷与许写才有得比。
+        conn.execute("INSERT INTO budget(board_id, points_left, points_cap) VALUES (1, 5, 100)")
         conn.execute("INSERT INTO budget(board_id, points_left, points_cap) VALUES (2, 100, 100)")
         conn.execute(
-            "INSERT INTO cool_state(board_id, remain_sec, forced, fan) VALUES (1, 12, '否', '怠速')"
+            "INSERT INTO cool_state(board_id, remain_sec, forced, fan, epoch, pending, state) "
+            "VALUES (1, 12, '否', '怠速', 0, '否', '无')"
         )
         conn.execute(
-            "INSERT INTO cool_state(board_id, remain_sec, forced, fan) VALUES (2, 0, '否', '怠速')"
+            "INSERT INTO cool_state(board_id, remain_sec, forced, fan, epoch, pending, state) "
+            "VALUES (2, 0, '否', '怠速', 0, '否', '无')"
         )
         conn.execute(
-            "INSERT INTO rules(id, up_celsius, down_celsius, cool_seconds, write_cost, frozen) "
-            "VALUES (1, 70.0, 45.0, 20, 5, '否')"
+            "INSERT INTO rules(id, up_celsius, down_celsius, cool_seconds, write_cost, frozen, listening) "
+            "VALUES (1, 70.0, 45.0, 20, 5, '否', '打断')"
         )
         conn.execute(
             "INSERT INTO events(board_id, kind, detail, at) VALUES (1, '种子', '主芯降频待命', ?)",
             (ts,),
         )
         conn.execute(
-            "INSERT INTO store_kv(board_id, key, value) VALUES (1, '样本', '甲')"
+            "INSERT INTO events(board_id, kind, detail, at) VALUES (1, '常冷11甲', '普通冷却滴答旁证|非急冷入口', ?)",
+            (ts,),
         )
+        # 落点初始为空：同拍急冷打断许写后，落点应为空（不得留下急冷子）。
         refresh_verify(conn, 1)
         refresh_verify(conn, 2)
